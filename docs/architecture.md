@@ -4,7 +4,7 @@ Localdeck is a Manifest V3 browser extension with an optional native messaging h
 
 ```
 extension/
-  manifest.json      MV3, Chromium + Firefox (gecko id localdeck@manuamest.dev)
+  manifest.json      MV3 for Chromium (scripts/package.sh derives the Firefox one)
   popup.html/.css/.js UI and orchestration
   options.html/.css/.js settings page with a live popup preview
   background.js      toolbar badge and alerts on an alarm
@@ -44,6 +44,10 @@ The last result is cached in `storage.local`, so the popup renders instantly and
 ## Other setups
 
 - **Windows:** clone the repository, load `extension\` from `chrome://extensions` (Developer mode → Load unpacked), and run `native-host\install.ps1` (needs Python 3) for the full port list.
-- **Firefox 128+:** run the installer to enable the helper, then load `extension/manifest.json` from `about:debugging#/runtime/this-firefox`. Firefox keeps unsigned extensions only until it restarts.
+- **Firefox 128+:** run the installer to enable the helper, run `sh scripts/package.sh`, then load `dist/firefox/manifest.json` from `about:debugging#/runtime/this-firefox`. Firefox keeps unsigned extensions only until it restarts.
 - **Uninstall:** `curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh -s -- --uninstall`, then remove the extension from the extensions page.
 - **Without the helper:** Localdeck still works; it probes 86 common ports over HTTP. The helper adds every listening port (databases included) with process and PID, using `lsof`/`netstat` on macOS, `ss` or `/proc` on Linux and `netstat`/`tasklist` on Windows.
+
+## Store packages
+
+`sh scripts/package.sh` writes `dist/localdeck-chrome-<version>.zip` (Chrome Web Store, Edge Add-ons) and `dist/localdeck-firefox-<version>.zip` (addons.mozilla.org). Both drop the `key` field, because stores assign their own ID. The Firefox build swaps the service worker for an event page (`background.scripts`) and adds the gecko ID, since Chrome rejects `background.scripts` in MV3 and Firefox does not run extension service workers. Once the store ID exists, add it to `allowed_origins` in the helper manifest written by `install.sh` and `install.ps1`.

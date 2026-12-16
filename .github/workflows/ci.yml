@@ -34,7 +34,8 @@ jobs:
       - name: Port helper on the real system
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
-          sleep 1
+          # Wait until the server listens: a cold macOS runner needs more than a second.
+          for i in $(seq 30); do curl -fs -o /dev/null http://127.0.0.1:8765/ && break; sleep 0.5; done
           sh native-host/localdeck-host --list | tee ports.json
           python3 -c "import json; ports = json.load(open('ports.json'))['ports']; assert any(p['port'] == 8765 and p['local'] for p in ports), ports"
 
