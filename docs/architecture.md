@@ -11,9 +11,11 @@ extension/
   lib/ports.js       default port list, browser-blocked ports, concurrency helper
   lib/probe.js       HTTP probe: title, favicon, content type, timing
   lib/classify.js    framework/runtime hints from title, port and process name
+install.sh           one-command installer for macOS and Linux (curl | sh)
 native-host/
-  localdeck_host.py  lists LISTEN sockets (Linux /proc, macOS lsof, Windows netstat)
-  install.sh / .ps1  registers the helper for Chrome, Chromium, Brave, Edge, Firefox
+  localdeck-host     POSIX sh helper for macOS (lsof + netstat) and Linux (ss, lsof or /proc)
+  localdeck_host.py  Python helper used on Windows (netstat + tasklist)
+  install.ps1        Windows registration (HKCU registry)
 ```
 
 ## Scan
@@ -27,4 +29,8 @@ The last result is cached in `storage.local`, so the popup renders instantly and
 
 ## Extension ID
 
-`manifest.json` carries a public `key`, so the unpacked extension always gets the ID `ebkaooaoabmahokcppblingbigfikjbf`. The helper's Chromium manifest allows only that origin. A store build gets a different ID; pass it with `LOCALDECK_EXTENSION_ID=... ./native-host/install.sh` (or `-ExtensionId` on Windows).
+`manifest.json` carries a public `key`, so the unpacked extension always gets the ID `ebkaooaoabmahokcppblingbigfikjbf`. The helper's Chromium manifest allows only that origin. A store build gets a different ID; pass it with `LOCALDECK_EXTENSION_ID=... sh install.sh` (or `-ExtensionId` on Windows).
+
+## Installer
+
+`install.sh` copies `extension/` and `native-host/localdeck-host` into one folder (`~/Localdeck` on macOS, `~/.local/share/localdeck` on Linux), downloading the source from GitHub when it is not run from a clone (`LOCALDECK_REF` picks the branch or tag). It writes the native messaging manifest into each Chromium-family browser profile root and Firefox's host folder that exists, then tells the user how to load the extension. Browsers do not allow a script to install an unpacked extension, so that one step stays manual until Localdeck is published on the stores.

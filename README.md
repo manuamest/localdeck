@@ -21,33 +21,33 @@ Localdeck is a browser extension that lists the ports open on your machine and w
 
 ## Install
 
-Localdeck is not on the stores yet, so load it unpacked:
+**macOS and Linux**, one command, no sudo and nothing else to install:
 
-- **Chrome, Edge, Brave, Arc:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick the `extension/` folder.
-- **Firefox 128+:** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on* and pick `extension/manifest.json`. If Firefox asks, allow access to `localhost`.
+```bash
+curl -fsSL https://raw.githubusercontent.com/manuamest/localdeck/main/install.sh | sh
+```
 
-Open it from the toolbar or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>. Inside the popup, <kbd>/</kbd> focuses the filter, <kbd>Enter</kbd> opens the first match and <kbd>R</kbd> rescans.
+It puts Localdeck in `~/Localdeck` (macOS) or `~/.local/share/localdeck` (Linux), enables the port helper for every Chromium browser and Firefox it finds, and on macOS opens Chrome's extensions page and a Finder window with the folder.
+
+Then, only the first time, load the extension: in `chrome://extensions` turn on **Developer mode** and drag the `extension` folder onto the page (or click **Load unpacked** and pick it; on macOS the path is already in your clipboard, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste).
+
+To update, run the same command and click ↻ on Localdeck. To remove it: `curl -fsSL https://raw.githubusercontent.com/manuamest/localdeck/main/install.sh | sh -s -- --uninstall`.
+
+**Windows:** clone the repo, load `extension\` as above, and run `.\native-host\install.ps1` (needs Python 3) for the full port list.
+
+**Firefox 128+:** the installer enables the helper, but Firefox only loads unsigned extensions temporarily: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `extension/manifest.json`.
+
+Open Localdeck from the toolbar or with <kbd>Alt</kbd>/<kbd>⌥</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>. In the popup, <kbd>/</kbd> focuses the filter, <kbd>Enter</kbd> opens the first match and <kbd>R</kbd> rescans.
 
 ## Full port list
 
-A browser extension cannot ask the operating system which ports are open. Out of the box, Localdeck **probes about 90 common development ports** over HTTP from the browser. That needs nothing else installed, but it only finds HTTP servers on those ports.
+A browser extension cannot ask the operating system which ports are open. On its own, Localdeck **probes 86 common development ports** over HTTP from the browser, so it only finds HTTP servers on those ports.
 
-To see **every** listening port, including databases and other non-HTTP services, and the process that owns each one, install the optional native helper. It is one small Python file (standard library only) that the browser starts on demand through [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). It only reads the port table: it never opens, kills or connects to anything.
+The installer adds a tiny **port helper** that the browser starts on demand through [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). With it Localdeck lists **every** listening port, databases and other non-HTTP services included, with the process that owns it. It is a plain shell script using tools the OS already has (`lsof` and `netstat` on macOS, `ss` or `/proc` on Linux) and it only reads the port table: it never opens, kills or connects to anything.
 
-```bash
-# macOS / Linux (needs python3)
-./native-host/install.sh            # --uninstall to remove
-
-# Windows (PowerShell, needs Python 3)
-.\native-host\install.ps1           # -Uninstall to remove
-```
-
-Reopen the popup: the footer switches to *Native helper · all ports* and the **All** tab lists every port. The helper reads `/proc` on Linux, `lsof` on macOS and `netstat` on Windows.
-
-| | Browser probe (default) | Native helper |
+| | Without helper | With helper (default install) |
 |---|---|---|
-| Install | Nothing | One script |
-| Ports | ~90 common dev ports | Every listening TCP port |
+| Ports | 86 common dev ports | Every listening TCP port |
 | Finds | HTTP(S) servers | HTTP servers and any other listener |
 | Process name and PID | No | Yes, for your own processes |
 
@@ -68,7 +68,7 @@ No background process, no servers, no data leaves your machine. See [docs/archit
 
 ```bash
 npm test                 # extension logic (Node 20+, no dependencies)
-npm run test:host        # native helper (pytest)
+npm run test:host        # port helpers (pytest)
 ```
 
 The extension is plain ES modules with no build step: edit `extension/`, then reload it from the extensions page.

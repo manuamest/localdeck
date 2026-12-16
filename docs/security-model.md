@@ -15,6 +15,6 @@ Localdeck looks at a developer's own machine. It stays read-only and local.
 - Optional. Without it Localdeck only probes common ports from the browser.
 - Started by the browser on demand and only for the Localdeck extension (`allowed_origins` / `allowed_extensions`).
 - Answers two requests, `list` and `ping`. Anything else is rejected.
-- Reads the OS port table (`/proc/net/tcp*`, `lsof`, `netstat`) and process names. It never connects to ports, signals processes or writes anything.
+- Reads the OS port table and process names (`lsof`/`netstat` on macOS, `ss`/`lsof`/`/proc` on Linux, `netstat`/`tasklist` on Windows). It never connects to ports, signals processes or writes anything.
 - Sees process names only for processes the current user may inspect.
-- Installed per user, no administrator rights needed.
+- Installed per user, no administrator rights needed. The macOS/Linux helper is a readable shell script with no dependencies.

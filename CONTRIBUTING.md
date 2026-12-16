@@ -9,13 +9,13 @@ git clone https://github.com/manuamest/localdeck.git
 cd localdeck
 ```
 
-Load `extension/` as an unpacked extension (see the README), and optionally run `./native-host/install.sh`. There is no build step: edit files, then click reload on the extensions page.
+Run `./install.sh` from the clone (it uses your checkout instead of downloading) and load the folder it prints as an unpacked extension. There is no build step: edit files, then click reload on the extensions page.
 
 ## Running tests
 
 ```bash
 npm test               # Node 20+
-npm run test:host      # Python 3.9+ with pytest
+npm run test:host      # Python 3.9+ with pytest (tests both helpers)
 ```
 
 All tests must pass before opening a PR.
@@ -29,7 +29,7 @@ All tests must pass before opening a PR.
 ## Guidelines
 
 - **Extension:** plain ES modules, no dependencies, no build step. Keep logic in `extension/lib/` and cover it with tests.
-- **Native helper:** Python standard library only, read-only, one file.
+- **Port helpers:** read-only, no dependencies. `localdeck-host` must stay POSIX sh with BSD- and GNU-compatible tools (macOS and Linux); `localdeck_host.py` (Windows) uses only the standard library.
 - **Privacy boundary:** never probe anything but localhost.
 
 ## Reporting bugs
