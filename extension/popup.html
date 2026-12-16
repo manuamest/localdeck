@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Localdeck</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <main class="shell">
+      <header class="bar glass">
+        <img class="mark" src="icons/icon.svg" alt="" width="22" height="22" />
+        <div class="heading">
+          <h1>Localdeck</h1>
+          <p id="summary">Scanning…</p>
+        </div>
+        <button id="rescan" class="icon-button" type="button" title="Rescan (R)" aria-label="Rescan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" /></svg>
+        </button>
+      </header>
+
+      <div class="controls">
+        <label class="search glass">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+          <input id="query" type="search" placeholder="Filter by port or name" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="segmented glass" role="tablist" aria-label="Show">
+          <button type="button" role="tab" data-view="web" aria-selected="true">Web</button>
+          <button type="button" role="tab" data-view="all" aria-selected="false">All</button>
+        </div>
+      </div>
+
+      <section id="permission" class="notice glass" hidden>
+        <p>Localdeck needs access to <code>localhost</code> to read your ports.</p>
+        <button id="grant" class="pill" type="button">Allow</button>
+      </section>
+
+      <ul id="list" class="list" aria-live="polite"></ul>
+
+      <p id="empty" class="empty" hidden>Nothing is listening on the scanned ports.</p>
+
+      <footer class="foot">
+        <span id="mode" class="mode"><i></i><span>Browser probe</span></span>
+        <a id="helper" href="https://github.com/manuamest/localdeck#full-port-list" target="_blank" rel="noreferrer">See every port</a>
+      </footer>
+    </main>
+
+    <template id="row">
+      <li class="row glass">
+        <a class="row-link">
+          <span class="port"></span>
+          <span class="icon"><img alt="" loading="lazy" /><b></b></span>
+          <span class="text">
+            <strong class="title"></strong>
+            <small class="meta"></small>
+          </span>
+        </a>
+        <button class="copy icon-button" type="button" aria-label="Copy URL" title="Copy URL">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="3" /><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" /></svg>
+        </button>
+      </li>
+    </template>
+  </body>
+</html>
