@@ -19,13 +19,33 @@
       "32": "icons/icon-32.png"
     }
   },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "commands": {
     "_execute_action": {
-      "suggested_key": { "default": "Alt+Shift+L" },
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
       "description": "Open Localdeck"
     }
   },
-  "permissions": ["storage", "nativeMessaging"],
+  "permissions": [
+    "storage",
+    "nativeMessaging",
+    "alarms"
+  ],
+  "optional_permissions": [
+    "notifications"
+  ],
   "host_permissions": [
     "http://localhost/*",
     "https://localhost/*",
