@@ -12,6 +12,7 @@ venv/
 node_modules/
 dist/
 build/
+_site/
 *.zip
 
 # Local tooling dependencies

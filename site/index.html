@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Localdeck · Every port on your machine, one click away</title>
+    <meta name="description" content="Free, open source browser extension that shows what is running on your localhost ports: dev servers, APIs, databases and the process behind each one." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="Localdeck" />
+    <meta property="og:description" content="Every port on your machine, one click away." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="nav glass">
+      <a class="brand" href="#top"><img src="favicon.svg" alt="" width="26" height="26" /> Localdeck</a>
+      <nav>
+        <a href="#features" data-t="nav.features">Features</a>
+        <a href="#install" data-t="nav.install">Install</a>
+        <a href="https://github.com/manuamest/localdeck">GitHub</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="es">ES</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow" data-t="hero.eyebrow">Browser extension · Free and open source</p>
+          <h1 data-t="hero.title">Every port on your machine. One click away.</h1>
+          <p class="lead" data-t="hero.lead">Localdeck shows what is running on localhost: dev servers, APIs, notebooks, databases, and the process behind each one. Click to open. Nothing to configure.</p>
+          <div class="cta">
+            <a class="button" href="#install" data-t="hero.install">Install</a>
+            <a class="button ghost" href="https://github.com/manuamest/localdeck" data-t="hero.source">Source on GitHub</a>
+          </div>
+          <p class="fine" data-t="hero.fine">Chrome, Edge, Brave, Arc and Firefox. macOS, Linux and Windows.</p>
+        </div>
+
+        <div class="demo">
+          <div class="device glass">
+            <iframe id="demo" src="app/demo.html" title="Localdeck demo" loading="eager"></iframe>
+          </div>
+          <div class="try">
+            <span data-t="demo.try">Try it. It is the real popup, on sample data.</span>
+            <div class="toggles">
+              <div class="segmented glass" data-setting="theme">
+                <button type="button" data-value="light" data-t="demo.light">Light</button>
+                <button type="button" data-value="dark" data-t="demo.dark">Dark</button>
+              </div>
+              <div class="segmented glass" data-setting="layout">
+                <button type="button" data-value="list" data-t="demo.list">List</button>
+                <button type="button" data-value="grid" data-t="demo.grid">Grid</button>
+              </div>
+              <div class="segmented glass" data-setting="groupBy">
+                <button type="button" data-value="none" data-t="demo.flat">Flat</button>
+                <button type="button" data-value="type" data-t="demo.grouped">Grouped</button>
+              </div>
+            </div>
+            <p id="demo-note" class="note" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="block">
+        <h2 data-t="f.title">Know what is running. Instantly.</h2>
+        <p class="sub" data-t="f.sub">No more guessing which terminal started what, or typing localhost:5173 from memory.</p>
+        <div class="bento">
+          <article class="tile glass wide">
+            <h3 data-t="f1.title">Every port, with names and icons</h3>
+            <p data-t="f1.text">Each service shows its page title and favicon, and Localdeck recognizes Vite, Next.js, FastAPI, Jupyter, Streamlit, Ollama, Storybook and more.</p>
+          </article>
+          <article class="tile glass">
+            <h3 data-t="f2.title">Databases too</h3>
+            <p data-t="f2.text">With the tiny port helper, Postgres, Redis and anything else listening shows up, with its process and PID.</p>
+          </article>
+          <article class="tile glass">
+            <h3 data-t="f3.title">Pin, hide, rename</h3>
+            <p data-t="f3.text">Keep your main app on top, hide the noise, call port 3000 “Frontend”.</p>
+          </article>
+          <article class="tile glass">
+            <h3 data-t="f4.title">Yours to shape</h3>
+            <p data-t="f4.text">Light or dark, list or grid, compact or roomy, more or less glass. Over forty settings, with a live preview.</p>
+          </article>
+          <article class="tile glass">
+            <h3 data-t="f5.title">Always in view</h3>
+            <p data-t="f5.text">A count on the toolbar icon, and an alert when a new server starts answering.</p>
+          </article>
+          <article class="tile glass full">
+            <h3 data-t="f6.title">Keyboard first</h3>
+            <table class="keys">
+              <tr><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>L</kbd></td><td data-t="k.open">Open Localdeck</td></tr>
+              <tr><td><kbd>/</kbd></td><td data-t="k.filter">Filter by port or name</td></tr>
+              <tr><td><kbd>Return</kbd></td><td data-t="k.enter">Open the first match</td></tr>
+              <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + click</td><td data-t="k.bg">Open in the background</td></tr>
+              <tr><td><kbd>R</kbd></td><td data-t="k.r">Rescan</td></tr>
+              <tr><td><kbd>,</kbd></td><td data-t="k.settings">Settings</td></tr>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <section class="block split">
+        <div>
+          <h2 data-t="p.title">Private by design.</h2>
+          <p class="sub" data-t="p.text">No account. No analytics. No servers. Localdeck only talks to localhost, sends no cookies, and the helper only reads the port table: it never opens, kills or connects to anything.</p>
+        </div>
+        <table class="specs glass">
+          <tr><th data-t="s.browsers">Browsers</th><td>Chrome, Edge, Brave, Arc, Vivaldi, Firefox 128+</td></tr>
+          <tr><th data-t="s.systems">Systems</th><td>macOS, Linux, Windows</td></tr>
+          <tr><th data-t="s.without">Without helper</th><td data-t="s.withoutv">86 common dev ports, HTTP</td></tr>
+          <tr><th data-t="s.with">With helper</th><td data-t="s.withv">Every listening TCP port, with process</td></tr>
+          <tr><th data-t="s.deps">Dependencies</th><td data-t="s.depsv">None</td></tr>
+          <tr><th data-t="s.languages">Languages</th><td>English, Español</td></tr>
+          <tr><th data-t="s.price">Price</th><td data-t="s.pricev">Free, MIT license</td></tr>
+        </table>
+      </section>
+
+      <section id="install" class="block">
+        <h2 data-t="i.title">Install in one line.</h2>
+        <p class="sub" data-t="i.sub">On macOS and Linux, paste this in a terminal. No sudo, nothing else to install.</p>
+        <div class="command">
+          <code id="command">curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh</code>
+          <button id="copy" type="button" class="button small" data-t="i.copy">Copy</button>
+        </div>
+        <ol class="steps">
+          <li class="glass"><b>1</b><span data-t="i.s1">Run the command. It sets up Localdeck and the port helper for every browser it finds.</span></li>
+          <li class="glass"><b>2</b><span data-t="i.s2">In chrome://extensions, turn on Developer mode.</span></li>
+          <li class="glass"><b>3</b><span data-t="i.s3">Drag the Localdeck folder onto the page. On a Mac it is already open in Finder.</span></li>
+        </ol>
+        <p class="fine" data-t="i.other">Windows: clone the repository, load the extension folder, and run native-host\install.ps1. Firefox: load extension/manifest.json from about:debugging.</p>
+      </section>
+
+      <section class="block closing">
+        <img src="favicon.svg" alt="" width="64" height="64" />
+        <h2>Localdeck</h2>
+        <p class="sub" data-t="hero.title">Every port on your machine. One click away.</p>
+        <a class="button" href="#install" data-t="hero.install">Install</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span data-t="foot.by">Made by</span> <a href="https://github.com/manuamest">Manu Amestoy</a> ·
+      <a href="https://github.com/manuamest/localdeck/blob/main/LICENSE" data-t="foot.license">MIT license</a> ·
+      <a href="https://github.com/manuamest/localdeck">GitHub</a> ·
+      <a href="llms.txt">llms.txt</a>
+    </footer>
+
+    <div id="toast" class="toast glass" hidden></div>
+  </body>
+</html>
