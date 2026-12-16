@@ -28,12 +28,12 @@ h1 { margin: 0; font-size: 1.08em; font-weight: 650; letter-spacing: -0.01em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .controls { display: flex; gap: 8px; }
-.search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; height: 36px; }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; height: 36px; }
 .search svg { color: var(--ink-faint); flex: none; }
 .search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; height: 100%; }
 .search input::placeholder { color: var(--ink-faint); }
 .search input::-webkit-search-cancel-button { display: none; }
-.controls .segmented { height: 36px; }
+.controls .segmented { height: 36px; flex: none; }
 .controls.no-search { justify-content: flex-end; }
 .controls.no-search .search { position: absolute; opacity: 0; pointer-events: none; width: 1px; }
 
