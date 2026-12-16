@@ -1,84 +1,150 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+  <img src="docs/images/hero-light.png" alt="Localdeck. Every port on your machine. One click away. The Localdeck popup lists local services with their port, favicon, name and process.">
+</picture>
 
-<img src="./favicon.svg" alt="Localdeck" width="88" />
+<h3 align="center"><a href="https://manuamest.github.io/localdeck/">Try it in your browser at manuamest.github.io/localdeck&nbsp;&rsaquo;</a></h3>
 
-# Localdeck
+<p align="center">
+  Free and open source. Chrome, Edge, Brave, Arc, Vivaldi and Firefox, on macOS, Linux and Windows.
+  <br>
+  <a href="#install">Install&nbsp;&rsaquo;</a>
+  &nbsp;&nbsp;
+  <a href="#build-from-source">Build from source&nbsp;&rsaquo;</a>
+  <br><br>
+  English&nbsp;·&nbsp;<a href="docs/i18n/README.es.md">Español</a>
+</p>
 
-**What is running on your localhost? One click, in your browser.**
+<br>
 
-![Chrome](https://img.shields.io/badge/Chrome-000000?style=for-the-badge&logo=googlechrome&logoColor=white)
-![Firefox](https://img.shields.io/badge/Firefox-000000?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
-![Edge](https://img.shields.io/badge/Edge-000000?style=for-the-badge&logo=microsoftedge&logoColor=white)
-![Brave](https://img.shields.io/badge/Brave-000000?style=for-the-badge&logo=brave&logoColor=white)
+## Know what is running. Instantly.
 
-<img src="docs/popup-light.png" alt="Localdeck popup, light" width="300" />
-&nbsp;
-<img src="docs/popup-dark.png" alt="Localdeck popup, dark, showing every port" width="300" />
+Localdeck lists what is listening on your machine: dev servers, APIs, notebooks, databases, and the process behind each one. Click a row to open it. Nothing to configure.
 
-</div>
+No more guessing which terminal started what, or typing `localhost:5173` from memory.
 
-Localdeck is a browser extension that lists the ports open on your machine and what is behind them: Vite, Next.js, FastAPI, Jupyter, Streamlit, Ollama, Docker containers, databases and anything else. Click a row to open it, hover to copy its URL.
+<p align="center">
+  <img src="docs/images/popup-light.png" alt="Localdeck popup in light mode, listing eight local web services." width="360">
+  &nbsp;
+  <img src="docs/images/popup-grid-dark.png" alt="Localdeck popup in dark mode, wide grid layout grouped by type, in Spanish." width="440">
+</p>
+
+<br>
+
+## Every port, with names and icons.
+
+Each service shows its page title and favicon. Localdeck recognizes Vite, Next.js, Astro, Angular, Storybook, FastAPI, Django, Flask, Jupyter, Streamlit, Gradio, Ollama, ComfyUI, Grafana, RabbitMQ and more, by title, port or process.
+
+With the port helper, everything else that listens shows up too: Postgres, Redis, MongoDB, any TCP server, with its process and PID.
+
+<br>
+
+## Yours to shape.
+
+Over forty settings, every one with a live preview of the popup.
+
+<p align="center">
+  <img src="docs/images/settings-dark.png" alt="The settings page in dark mode, with a live preview of the popup on the right." width="820">
+</p>
+
+| | |
+|:--|:--|
+| **Appearance** | Light, dark or system theme. Glass off, subtle, normal or strong. High contrast. Compact, comfortable or spacious. Narrow, regular or wide popup. Three text sizes. Filled, outline or plain port badges. Animations follow the system or not. English or Spanish. |
+| **List** | List or grid. Open on Web or All. Sort by port, name, speed or process. Group by type or process. Show or hide the filter, favicons, APIs and non-local listeners. |
+| **Details** | Framework, process, PID, response time, error status, content type and address, each on or off. |
+| **Ports** | Pin ports to the top, hide ports you never want to see, give ports your own names (`3000 = Frontend`), and probe extra ports. |
+| **Behavior** | Open in a new tab, a background tab, the current tab or a new window. Keep the popup open or not. Open via `localhost` or `127.0.0.1`. Copy the URL, `host:port` or the port. Refresh while open. |
+| **Badge and alerts** | A count on the toolbar icon, background checks every 1 to 30 minutes, and a notification when a new service starts. |
+| **Scanning** | Use the helper or not, try HTTPS, timeout per port and how many ports at once. |
+| **Data** | Settings sync with your browser profile. Export, import, reset. |
+
+<br>
+
+## Keyboard first.
+
+| | |
+|:--|:--|
+| <kbd>Alt</kbd>&thinsp;<kbd>Shift</kbd>&thinsp;<kbd>L</kbd> | Open Localdeck. Change it in your browser's extension shortcuts. |
+| <kbd>/</kbd> | Filter by port or name. |
+| <kbd>Return</kbd> | Open the first match. |
+| <kbd>Esc</kbd> | Clear the filter. |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>&thinsp;click, or middle click | Open in the background. |
+| <kbd>R</kbd> | Rescan. |
+| <kbd>,</kbd> | Open settings. |
+| Hover a row | Pin it, copy its address, or hide it. |
+
+<br>
+
+## Every port, or just the common ones.
+
+A browser extension cannot ask the operating system which ports are open. On its own, Localdeck probes 86 common development ports over HTTP, right from the browser, so it finds web servers on the usual ports with nothing else installed.
+
+The installer also sets up a tiny **port helper** that the browser starts on demand through [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). With it, Localdeck lists every listening TCP port with the process that owns it. On macOS and Linux it is a short, readable shell script that uses tools the system already has (`lsof` and `netstat` on macOS, `ss` or `/proc` on Linux). On Windows it is one Python file.
+
+| | Without the helper | With the helper |
+|:--|:--|:--|
+| Ports | 86 common development ports | Every listening TCP port |
+| Finds | HTTP and HTTPS servers | Any listener, HTTP or not |
+| Process and PID | No | Yes, for your own processes |
+
+<br>
+
+## Private by design.
+
+No account. No analytics. No servers. Localdeck's permissions only reach `localhost` and `127.0.0.1`, it sends no cookies, and the helper only reads the port table: it never opens, kills or connects to anything. See the [security model](docs/security-model.md).
+
+<br>
+
+## Tech Specs
+
+| | |
+|:--|:--|
+| **Browsers** | Chrome, Edge, Brave, Arc, Vivaldi and other Chromium browsers. Firefox 128 and later. |
+| **Systems** | macOS (Apple silicon and Intel), Linux, Windows |
+| **Dependencies** | None. No build step. |
+| **Languages** | English, Spanish |
+| **Network access** | Only `localhost` and `127.0.0.1` |
+| **Price** | Free |
+| **License** | MIT |
+
+<br>
 
 ## Install
 
-**macOS and Linux**, one command, no sudo and nothing else to install:
+On **macOS and Linux**, paste this in a terminal. No sudo, nothing else to install:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/manuamest/localdeck/main/install.sh | sh
+```sh
+curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh
 ```
 
-It puts Localdeck in `~/Localdeck` (macOS) or `~/.local/share/localdeck` (Linux), enables the port helper for every Chromium browser and Firefox it finds, and on macOS opens Chrome's extensions page and a Finder window with the folder.
+It puts Localdeck in `~/Localdeck` (macOS) or `~/.local/share/localdeck` (Linux) and enables the port helper for every browser it finds. Then, once:
 
-Then, only the first time, load the extension: in `chrome://extensions` turn on **Developer mode** and drag the `extension` folder onto the page (or click **Load unpacked** and pick it; on macOS the path is already in your clipboard, press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> and paste).
+1. Open `chrome://extensions` (or `edge://`, `brave://`…) and turn on **Developer mode**.
+2. Drag the `extension` folder onto the page, or click **Load unpacked** and choose it. On macOS the installer opens the page and the folder for you, and copies the path to the clipboard.
 
-To update, run the same command and click ↻ on Localdeck. To remove it: `curl -fsSL https://raw.githubusercontent.com/manuamest/localdeck/main/install.sh | sh -s -- --uninstall`.
+To update, run the command again and click ↻ on Localdeck. To remove it, run it with `sh -s -- --uninstall`.
 
-**Windows:** clone the repo, load `extension\` as above, and run `.\native-host\install.ps1` (needs Python 3) for the full port list.
+**Windows:** clone the repository, load the `extension` folder as above, and run `native-host\install.ps1` (needs Python 3) for the full port list.
 
-**Firefox 128+:** the installer enables the helper, but Firefox only loads unsigned extensions temporarily: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `extension/manifest.json`.
+**Firefox:** the installer enables the helper; load `extension/manifest.json` from `about:debugging#/runtime/this-firefox`. Firefox only keeps unsigned extensions until it restarts.
 
-Open Localdeck from the toolbar or with <kbd>Alt</kbd>/<kbd>⌥</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>. In the popup, <kbd>/</kbd> focuses the filter, <kbd>Enter</kbd> opens the first match and <kbd>R</kbd> rescans.
+<br>
 
-## Full port list
+## Build from source
 
-A browser extension cannot ask the operating system which ports are open. On its own, Localdeck **probes 86 common development ports** over HTTP from the browser, so it only finds HTTP servers on those ports.
-
-The installer adds a tiny **port helper** that the browser starts on demand through [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). With it Localdeck lists **every** listening port, databases and other non-HTTP services included, with the process that owns it. It is a plain shell script using tools the OS already has (`lsof` and `netstat` on macOS, `ss` or `/proc` on Linux) and it only reads the port table: it never opens, kills or connects to anything.
-
-| | Without helper | With helper (default install) |
-|---|---|---|
-| Ports | 86 common dev ports | Every listening TCP port |
-| Finds | HTTP(S) servers | HTTP servers and any other listener |
-| Process name and PID | No | Yes, for your own processes |
-
-## How it works
-
-```
-popup ──▶ native helper? ──yes──▶ every listening port + process
-   │                 └──no───▶ curated list of dev ports
-   └──▶ GET http://localhost:<port>/ (1.5 s timeout, 24 at a time)
-          ├─ HTML  → title, favicon, framework hint      (Web)
-          ├─ other → status and content type            (Web)
-          └─ none  → listed only with the helper        (All)
+```sh
+git clone https://github.com/manuamest/localdeck.git
+cd localdeck
+./install.sh          # installs from this checkout
+npm test              # extension logic, Node 20+
+npm run test:host     # port helpers, Python with pytest
 ```
 
-No background process, no servers, no data leaves your machine. See [docs/architecture.md](docs/architecture.md) and [docs/security-model.md](docs/security-model.md).
+The extension is plain ES modules with no dependencies and no build step: edit `extension/`, then click ↻ on the extensions page. `scripts/build-site.sh` builds the website, including a demo that runs the real popup on sample data. See [architecture](docs/architecture.md) and [contributing](CONTRIBUTING.md).
 
-## Development
+<br>
 
-```bash
-npm test                 # extension logic (Node 20+, no dependencies)
-npm run test:host        # port helpers (pytest)
-```
-
-The extension is plain ES modules with no build step: edit `extension/`, then reload it from the extensions page.
-
-<div align="center">
-
-## Support
-
-If you find Localdeck useful, consider supporting the project:
-
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-000000?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/manuamest)
-
-</div>
+<p align="center">
+  Made by <a href="https://github.com/manuamest">Manu Amestoy</a>.
+  If Localdeck saves you time, <a href="https://www.buymeacoffee.com/manuamest">buy me a coffee</a>.
+</p>

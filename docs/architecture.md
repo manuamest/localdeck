@@ -1,11 +1,17 @@
 # Architecture
 
-Localdeck is a Manifest V3 browser extension with an optional native messaging helper. There is no server and no background script: everything runs when the popup opens.
+Localdeck is a Manifest V3 browser extension with an optional native messaging helper. There is no server. Scans run when the popup opens; a small background worker only runs when the toolbar badge or new-service alerts are on.
 
 ```
 extension/
   manifest.json      MV3, Chromium + Firefox (gecko id localdeck@manuamest.dev)
   popup.html/.css/.js UI and orchestration
+  options.html/.css/.js settings page with a live popup preview
+  background.js      toolbar badge and alerts on an alarm
+  theme.css          shared tokens: black, white, liquid glass, light/dark
+  lib/settings.js    settings defaults, validation and sync storage
+  lib/view.js        filtering, sorting, grouping and row text
+  lib/i18n.js        English and Spanish strings
   lib/scan.js        decides which ports to probe and merges results
   lib/native.js      talks to the helper (dev.localdeck.host), null when missing
   lib/ports.js       default port list, browser-blocked ports, concurrency helper
