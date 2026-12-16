@@ -50,7 +50,11 @@
   .pop iframe { width: 380px; height: 300px; border: 0; display: block; }
 
   .cursor { position: absolute; left: 600px; top: 420px; width: 26px; height: 26px; z-index: 10; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s cubic-bezier(.45,0,.2,1), transform .12s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-  .cursor.click { transform: scale(.85); }
+.cursor.click { transform: scale(.85); }
+  .ripple { position: absolute; z-index: 9; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); animation: ripple .6s ease-out forwards; pointer-events: none; }
+  @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
+  .ext.press { background: var(--ink); } .ext.press img { filter: invert(1); }
+  :root.dark .ext.press img { filter: none; }
   .caption { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 15px/1 ui-sans-serif, -apple-system, sans-serif; color: var(--soft); transition: opacity .3s; }
 </style>
 </head>
@@ -98,8 +102,14 @@
   }
   function print(html) { const s = document.createElement('span'); s.innerHTML = html + '\n'; out.append(s) }
   function badge(n) { const b = $('badge'); b.textContent = n; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on') }
-  async function moveTo(x, y) { const c = $('cursor'); c.style.left = x + 'px'; c.style.top = y + 'px'; await sleep(750) }
-  async function click() { const c = $('cursor'); c.classList.add('click'); await sleep(130); c.classList.remove('click'); await sleep(80) }
+  // The arrow's tip sits 4px right and 2px down from the SVG's corner.
+  async function moveTo(x, y) { const c = $('cursor'); c.style.left = (x - 4) + 'px'; c.style.top = (y - 2) + 'px'; await sleep(750) }
+  function center(el, dx = 0) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 + dx, r.top + r.height / 2] }
+  function ripple(x, y) {
+    const d = document.createElement('div'); d.className = 'ripple'; d.style.left = x + 'px'; d.style.top = y + 'px'
+    document.body.append(d); setTimeout(() => d.remove(), 700)
+  }
+  async function click() { const c = $('cursor'); const r = c.getBoundingClientRect(); ripple(r.left + 4, r.top + 2); c.classList.add('click'); await sleep(130); c.classList.remove('click'); await sleep(80) }
   function rowLink(port) { return [...$('popup').contentDocument.querySelectorAll('.row-link')].find((a) => a.querySelector('.port')?.textContent === String(port)) }
 
   window.addEventListener('message', (event) => {
@@ -124,9 +134,9 @@
     print('<span class="dim">INFO:</span>  Uvicorn running on http://127.0.0.1:8000')
     await sleep(300); badge(2); await sleep(900)
 
-    await moveTo(906, 103)
+    await moveTo(...center($('ext')))
     $('ext').classList.add('hover'); await sleep(200)
-    $('ext').classList.add('press'); await click(); $('ext').classList.remove('press')
+    $('ext').classList.add('press'); await click(); await sleep(120); $('ext').classList.remove('press')
     caption(T.c3)
     const popup = $('popup')
     popup.src = `app/demo.html?ports=5173,8000,5432`
@@ -141,7 +151,7 @@
     const link = rowLink(5173)
     const r = link.getBoundingClientRect()
     caption(T.c4)
-    await moveTo(pop.left + r.left + 210, pop.top + r.top + r.height / 2 - 4)
+    await moveTo(pop.left + r.left + 200, pop.top + r.top + r.height / 2)
     link.closest('.row').style.background = 'var(--glass-strong)'
     await sleep(350)
     await click()
