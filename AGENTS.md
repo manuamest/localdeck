@@ -1,91 +1,32 @@
 # Localdeck Agent Instructions
 
-Localdeck is an open source, zero-config local dashboard for developers.
+Localdeck is an open source browser extension for developers. Its only job is to answer:
 
-Its only job is to answer:
+> What is running on my localhost ports?
 
-> What web applications are currently running on my localhost?
+## Product
 
-Default dashboard URL:
-
-```text
-http://localhost:4888
-```
-
-## Product Definition
-
-Localdeck detects local web applications and shows them visually in a focused dashboard.
-
-It should detect apps started through:
-
-- Docker
-- Docker Compose
-- Python
-- uv
-- uvicorn
-- FastAPI
-- Flask
-- Django
-- Vite
-- React
-- Next.js
-- http.server
-- Streamlit
-- Gradio
-- Ollama
-- Langflow
-- other local web servers
+- A popup that lists open local ports, what is behind each one, and opens it in one click.
+- Works with zero setup by probing common development ports over HTTP.
+- An optional native helper lists every listening TCP port with its process.
 
 ## Non-Goals
 
-Localdeck is not:
+Localdeck is not a configurable dashboard, a bookmark or favorites manager, a Docker manager, a process supervisor, a monitoring tool or a port scanner for other machines. Reject features that need configuration or that do not help answer the question above.
 
-- a configurable dashboard like Homepage or Dashy
-- a Docker manager like Portainer
-- an observability tool like Grafana or Uptime Kuma
-- a bookmark manager
-- a favorites system
-- a process supervisor
-- a deployment tool
+## Principles
 
-Do not add configuration-heavy features unless they directly improve zero-config discovery.
+1. Zero setup first; the helper is an upgrade, never a requirement.
+2. Show current local reality, not saved state.
+3. Read-only: never kill processes, write to containers or send credentials.
+4. Local only: host permissions stay limited to localhost and 127.0.0.1.
+5. No build step and no runtime dependencies in the extension.
 
-## Development Principles
+## Design
 
-1. Zero-config first.
-2. Detection over manual entry.
-3. Show current local reality, not desired state.
-4. Prefer safe read-only inspection.
-5. Keep scope narrow and developer-focused.
-6. Make Docker execution predictable.
-7. Treat Docker socket and host inspection as security-sensitive.
+Minimal, monochrome and glassy: white and black only, translucent "liquid glass" surfaces with blur, a light sheen and soft shadows. Light and dark follow the system. No accent colors; favicons are shown in grayscale.
 
-## Architecture Bias
+## Testing
 
-Prefer a small system with clear seams:
-
-- detector runtime: finds local web apps
-- normalizer: turns signals into app cards
-- API: exposes detected apps to the UI
-- UI: visual dashboard at port 4888
-- Docker packaging: runs consistently on developer machines
-
-## Testing Bias
-
-Prioritize tests for detection logic:
-
-- parse Docker and Compose metadata
-- classify common framework servers
-- probe localhost ports safely
-- avoid false positives for non-web ports
-- handle inaccessible services gracefully
-
-## Security Bias
-
-Never assume access to host internals is harmless.
-
-- Prefer read-only Docker access.
-- Do not execute commands inside detected containers by default.
-- Do not expose secrets, environment variables, headers, or request bodies.
-- Do not scan external networks.
-- Keep probing limited to localhost/private local targets.
+- `npm test` covers port parsing, HTTP probing against real local servers, classification and scan merging.
+- `npm run test:host` covers the helper's parsers for Linux, macOS and Windows and an end-to-end Linux run.
