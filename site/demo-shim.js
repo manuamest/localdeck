@@ -37,6 +37,13 @@
     },
   })
 
+  // ?ports=5173,8000 limits the sample machine to those ports (used by the README animation).
+  const only = new URLSearchParams(location.search).get('ports')
+  if (only) {
+    const keep = new Set(only.split(',').map(Number))
+    for (const table of [SERVERS, PROCESSES]) for (const port of Object.keys(table)) if (!keep.has(Number(port))) delete table[port]
+  }
+
   const realFetch = globalThis.fetch.bind(globalThis)
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url)

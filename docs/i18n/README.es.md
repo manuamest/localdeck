@@ -14,7 +14,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../images/demo-dark.gif">
-    <img src="../images/demo-light.gif" width="380" alt="Localdeck lista servicios locales, los filtra al escribir, muestra todos los puertos incluidas bases de datos y cambia a una cuadrícula agrupada.">
+    <img src="../images/demo-light.gif" alt="Arrancas dos servidores en la terminal, el icono de Localdeck los cuenta, al pulsarlo aparecen con su nombre e icono, y con un clic se abre uno.">
   </picture>
 </p>
 
