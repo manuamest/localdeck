@@ -1,0 +1,14 @@
+{
+  "name": "localdeck",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser extension that shows what is running on your localhost ports.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:host": "python3 -m pytest native-host/tests -q"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
