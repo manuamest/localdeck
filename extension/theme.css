@@ -1,0 +1,149 @@
+/* Shared design tokens for the popup and the settings page: black, white and liquid glass. */
+:root {
+  --ink: #0a0a0a;
+  --ink-soft: rgba(10, 10, 10, 0.58);
+  --ink-faint: rgba(10, 10, 10, 0.32);
+  --paper: #f4f4f5;
+  --surface: #ffffff;
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-line: rgba(10, 10, 10, 0.07);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 55%);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px -12px rgba(0, 0, 0, 0.18);
+  --blob: rgba(10, 10, 10, 0.22);
+  --invert-bg: #0a0a0a;
+  --invert-fg: #ffffff;
+  --blur: 22px;
+  --sheen-opacity: 0.55;
+  --radius: 18px;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ink: #fafafa;
+  --ink-soft: rgba(250, 250, 250, 0.62);
+  --ink-faint: rgba(250, 250, 250, 0.32);
+  --paper: #050505;
+  --surface: #141414;
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 50%);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+  --blob: rgba(255, 255, 255, 0.14);
+  --invert-bg: #fafafa;
+  --invert-fg: #0a0a0a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    --ink: #fafafa;
+    --ink-soft: rgba(250, 250, 250, 0.62);
+    --ink-faint: rgba(250, 250, 250, 0.32);
+    --paper: #050505;
+    --surface: #141414;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-strong: rgba(255, 255, 255, 0.12);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-line: rgba(255, 255, 255, 0.07);
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 50%);
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+    --blob: rgba(255, 255, 255, 0.14);
+    --invert-bg: #fafafa;
+    --invert-fg: #0a0a0a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-glass='subtle'] { --blur: 10px; --sheen-opacity: 0.3; }
+:root[data-glass='strong'] { --blur: 36px; --sheen-opacity: 0.85; }
+:root[data-glass='off'], :root[data-contrast='high'] {
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --blur: 0px;
+  --sheen-opacity: 0;
+  --blob: transparent;
+}
+:root[data-contrast='high'] {
+  --ink-soft: color-mix(in srgb, var(--ink) 82%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 60%, transparent);
+  --glass-edge: var(--ink);
+  --glass-line: var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--paper); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.backdrop { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.backdrop span { position: absolute; border-radius: 50%; background: var(--blob); filter: blur(48px); }
+
+.glass {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-edge);
+  backdrop-filter: blur(var(--blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+}
+.glass > * { position: relative; }
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sheen);
+  opacity: var(--sheen-opacity);
+  pointer-events: none;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.icon-button:hover { background: var(--glass-strong); border-color: var(--glass-edge); }
+.icon-button:active { transform: scale(0.94); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.pill { position: relative; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--invert-bg); color: var(--invert-fg); font-weight: 600; }
+.pill.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--glass-line); }
+.pill.ghost:hover { background: var(--glass-strong); }
+
+.segmented { display: inline-flex; padding: 3px; border-radius: 14px; gap: 2px; }
+.segmented button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 12px;
+  min-height: 28px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.segmented button[aria-checked='true'], .segmented button[aria-selected='true'] { background: var(--invert-bg); color: var(--invert-fg); }
+.segmented button:disabled { opacity: 0.35; cursor: default; }
+
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion='system'] *, :root[data-motion='system'] *::before { animation: none !important; transition: none !important; }
+}
