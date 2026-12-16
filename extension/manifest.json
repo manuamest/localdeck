@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Localdeck",
   "short_name": "Localdeck",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "See what is running on your localhost ports, in one click.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyyfny13YT4e/U2PhKtE5BByMC03b+KOI9dkaSr0Y8hxJwMBGNXQ9L/9/1Zm/vsfu/1zN5pdSE71ofkXCtQZ+zhhLftErVyKU8lIAV1cbX88GwF0wdMXZjl4+dSN/mohAIVOmr5wIV9eDej+pPZ95wZsFgFwFC8PANwB/+Yueakrbqnl5BBlSKOK5aHp8MBgX7gVs2wC1/j07lzyjJQWVRlMeaceHCsdguueRfcbCI3frhcajIWSS5MXn+bTcWYMaarJNHk9E9kK0jX/57+QJMPuYWt7KTy4DYzCsYfJGFrDKRQvmbyx4J1nV5rjCOJ60EbxWL6U5VNuGDUEVPdEe7QIDAQAB",
   "icons": {

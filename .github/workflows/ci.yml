@@ -7,7 +7,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,15 +26,34 @@ jobs:
       - name: Extension tests
         run: npm test
 
-      - name: Native helper tests
+      - name: Port helper tests
         run: |
           pip install pytest
           npm run test:host
 
+      - name: Port helper on the real system
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          sleep 1
+          sh native-host/localdeck-host --list | tee ports.json
+          python3 -c "import json; ports = json.load(open('ports.json'))['ports']; assert any(p['port'] == 8765 and p['local'] for p in ports), ports"
+
+      - name: Installer
+        run: |
+          export HOME="$(mktemp -d)" LOCALDECK_NO_OPEN=1
+          mkdir -p "$HOME/Library/Application Support/Google/Chrome" "$HOME/.config/google-chrome"
+          sh install.sh
+          find "$HOME" -name 'dev.localdeck.host.json' | grep -q .
+          test -x "$( [ "$(uname)" = Darwin ] && echo "$HOME/Localdeck" || echo "$HOME/.local/share/localdeck")/localdeck-host"
+          sh install.sh --uninstall
+          ! find "$HOME" -name 'dev.localdeck.host.json' | grep -q .
+
       - name: Package extension
+        if: matrix.os == 'ubuntu-latest'
         run: cd extension && zip -r ../localdeck-extension.zip . -x '*.DS_Store'
 
       - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
         with:
           name: localdeck-extension
           path: localdeck-extension.zip
