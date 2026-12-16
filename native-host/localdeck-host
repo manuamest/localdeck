@@ -1,0 +1,126 @@
+#!/bin/sh
+# Localdeck native messaging host for macOS and Linux. No dependencies:
+# uses lsof + netstat on macOS and ss (or lsof) on Linux, all read-only.
+#
+# Browser protocol: 4-byte native-endian length + UTF-8 JSON, both ways.
+# Requests: {"type":"list"} -> {"version":..., "ports":[{"port":5173,"address":"127.0.0.1",
+#           "local":true,"pid":4242,"process":"node"}, ...]}; {"type":"ping"} -> {"version":...}
+# Debug from a terminal: localdeck-host --list
+PATH=$PATH:/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C
+VERSION="2.1.0"
+
+# Each source prints: port<TAB>address<TAB>pid<TAB>process
+from_lsof() {
+  command -v lsof >/dev/null 2>&1 || return 0
+  lsof -nP -iTCP -sTCP:LISTEN -F pcn 2>/dev/null | awk '
+    /^p/ { pid = substr($0, 2); proc = ""; next }
+    /^c/ { proc = substr($0, 2); next }
+    /^n/ {
+      name = substr($0, 2); n = split(name, parts, ":"); port = parts[n]
+      addr = substr(name, 1, length(name) - length(port) - 1); gsub(/[\[\]]/, "", addr)
+      if (port ~ /^[0-9]+$/) printf "%s\t%s\t%s\t%s\n", port, addr, pid, proc
+    }'
+}
+
+from_netstat_darwin() {
+  # Lists every listener, also root-owned ones lsof cannot see without sudo.
+  netstat -an -p tcp 2>/dev/null | awk '$NF == "LISTEN" {
+    n = split($4, parts, "."); port = parts[n]; addr = substr($4, 1, length($4) - length(port) - 1)
+    if (port ~ /^[0-9]+$/) printf "%s\t%s\t\t\n", port, addr
+  }'
+}
+
+from_ss() {
+  ss -ltnp 2>/dev/null | awk 'NR > 1 {
+    local = $4; n = split(local, parts, ":"); port = parts[n]
+    addr = substr(local, 1, length(local) - length(port) - 1); gsub(/[\[\]]/, "", addr)
+    pid = ""; proc = ""
+    if (match($0, /users:\(\("[^"]*",pid=[0-9]+/)) {
+      user = substr($0, RSTART + 9, RLENGTH - 9)
+      proc = user; sub(/".*/, "", proc)
+      pid = user; sub(/.*pid=/, "", pid)
+    }
+    if (port ~ /^[0-9]+$/) printf "%s\t%s\t%s\t%s\n", port, addr, pid, proc
+  }'
+}
+
+from_proc() {
+  # Last resort on Linux without ss or lsof: ports only, no process names.
+  cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk '
+    function hex(h,   i, v) { v = 0; h = tolower(h); for (i = 1; i <= length(h); i++) v = v * 16 + index("0123456789abcdef", substr(h, i, 1)) - 1; return v }
+    $4 == "0A" {
+      split($2, parts, ":"); h = parts[1]
+      if (length(h) == 8) addr = hex(substr(h, 7, 2)) "." hex(substr(h, 5, 2)) "." hex(substr(h, 3, 2)) "." hex(substr(h, 1, 2))
+      else if (h ~ /^0+$/) addr = "::"
+      else if (h == "00000000000000000000000001000000") addr = "::1"
+      else addr = "ipv6"
+      printf "%d\t%s\t\t\n", hex(parts[2]), addr
+    }'
+}
+
+collect() {
+  case "$(uname -s)" in
+    Darwin) from_lsof; from_netstat_darwin ;;
+    *)
+      if command -v ss >/dev/null 2>&1; then from_ss
+      elif command -v lsof >/dev/null 2>&1; then from_lsof
+      fi
+      from_proc
+      ;;
+  esac
+}
+
+# Merge one entry per port as JSON. A port is "local" when reachable through localhost.
+to_json() {
+  awk -F '\t' -v version="$VERSION" '
+    function is_local(a) {
+      sub(/%.*/, "", a)
+      return a == "*" || a == "0.0.0.0" || a == "::" || a == "::1" || a == "localhost" ||
+        a ~ /^127\./ || a ~ /^::ffff:127\./ || a ~ /^::ffff:0\.0\.0\.0$/
+    }
+    function esc(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/[\001-\037]/, "", s); return s }
+    $1 ~ /^[0-9]+$/ && $1 > 0 && $1 < 65536 {
+      p = $1 + 0
+      if (!(p in addr)) { addr[p] = $2; loc[p] = 0; order[++count] = p }
+      if (is_local($2)) loc[p] = 1
+      if (proc[p] == "" && $4 != "") { proc[p] = $4; pid[p] = $3 }
+    }
+    END {
+      # Sort ports numerically (insertion sort keeps this dependency-free).
+      for (i = 2; i <= count; i++) { v = order[i]; j = i - 1; while (j > 0 && order[j] > v) { order[j + 1] = order[j]; j-- } order[j + 1] = v }
+      printf "{\"version\":\"%s\",\"ports\":[", version
+      for (i = 1; i <= count; i++) {
+        p = order[i]
+        printf "%s{\"port\":%d,\"address\":\"%s\",\"local\":%s,\"pid\":%s,\"process\":%s}", (i > 1 ? "," : ""), p,
+          esc(addr[p]), (loc[p] ? "true" : "false"), (pid[p] ~ /^[0-9]+$/ ? pid[p] : "null"),
+          (proc[p] != "" ? "\"" esc(proc[p]) "\"" : "null")
+      }
+      printf "]}"
+    }'
+}
+
+send() {
+  size=$(printf '%s' "$1" | wc -c | tr -d ' ')
+  # Native byte order: every macOS and mainstream Linux machine is little-endian.
+  printf "\\$(printf '%03o' $((size & 255)))\\$(printf '%03o' $((size >> 8 & 255)))\\$(printf '%03o' $((size >> 16 & 255)))\\$(printf '%03o' $((size >> 24 & 255)))"
+  printf '%s' "$1"
+}
+
+if [ "${1:-}" = "--list" ]; then
+  collect | to_json
+  echo
+  exit 0
+fi
+
+while :; do
+  size=$(dd bs=1 count=4 2>/dev/null | od -An -tu4 | tr -d ' \n')
+  [ -n "$size" ] || exit 0
+  [ "$size" -le 1048576 ] || exit 1
+  message=$(dd bs=1 count="$size" 2>/dev/null)
+  case "$message" in
+    *'"list"'*) send "$(collect | to_json)" ;;
+    *'"ping"'*) send "{\"version\":\"$VERSION\"}" ;;
+    *) send '{"error":"unsupported request"}' ;;
+  esac
+done

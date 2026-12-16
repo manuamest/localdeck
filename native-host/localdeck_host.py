@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Localdeck native messaging host.
+"""Localdeck native messaging host (Windows; macOS and Linux use localdeck-host).
 
 Lists the TCP ports in LISTEN state on this machine, with the owning process
 when the OS lets the current user see it. Read-only: it never opens, kills or
@@ -22,7 +22,7 @@ import subprocess
 import sys
 from typing import Iterable
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 LISTEN_STATE = "0A"
 MAX_MESSAGE_BYTES = 1024 * 1024
 
