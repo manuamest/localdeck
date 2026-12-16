@@ -24,7 +24,7 @@ Localdeck is not a configurable dashboard, a bookmark or favorites manager, a Do
 
 ## Design
 
-Minimal, monochrome and glassy: white and black only, translucent "liquid glass" surfaces with blur, a light sheen and soft shadows. Light and dark follow the system. No accent colors; favicons are shown in grayscale.
+Minimal, monochrome and glassy: white and black only, translucent "liquid glass" surfaces with blur, a light sheen and soft shadows. Light and dark follow the system. No accent colors in the UI itself; each server's favicon is shown in full color so services are easy to tell apart.
 
 ## Testing
 

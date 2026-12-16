@@ -61,6 +61,13 @@ function describe(service) {
   return { title, meta: meta.join(' · ') }
 }
 
+// The page's declared icon first, then /favicon.ico, which most dev servers and APIs serve.
+function faviconCandidates(service) {
+  if (!service.url) return []
+  const fallback = new URL('/favicon.ico', service.url).href
+  return [...new Set([service.favicon, fallback].filter(Boolean))]
+}
+
 function renderRow(service) {
   const node = els.row.content.firstElementChild.cloneNode(true)
   const { title, meta } = describe(service)
@@ -71,9 +78,14 @@ function renderRow(service) {
   node.querySelector('.icon b').textContent = (title.match(/[a-z0-9]/i) ?? ['•'])[0]
 
   const img = node.querySelector('.icon img')
-  if (service.favicon) {
-    img.addEventListener('error', () => img.classList.add('broken'), { once: true })
-    img.src = service.favicon
+  const icons = faviconCandidates(service)
+  if (icons.length) {
+    img.addEventListener('error', () => {
+      icons.shift()
+      if (icons.length) img.src = icons[0]
+      else img.classList.add('broken')
+    })
+    img.src = icons[0]
   }
 
   const link = node.querySelector('.row-link')
