@@ -117,9 +117,9 @@ function isHttpsRequiredReply(result) {
 }
 
 // Returns a service description for an HTTP(S) listener on `port`, or null if nothing answers.
-export async function probePort(port, { fetchImpl = fetch, timeoutMs = 1500, host = 'localhost' } = {}) {
+export async function probePort(port, { fetchImpl = fetch, timeoutMs = 1500, host = 'localhost', tryHttps = true } = {}) {
   let result = null
-  for (const protocol of ['http', 'https']) {
+  for (const protocol of tryHttps ? ['http', 'https'] : ['http']) {
     try {
       result = await fetchOnce(`${protocol}://${host}:${port}/`, fetchImpl, timeoutMs)
       if (protocol === 'http' && isHttpsRequiredReply(result)) continue

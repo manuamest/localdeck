@@ -3,36 +3,51 @@ import { listListeningPorts } from './native.js'
 import { DEFAULT_PORT_SPEC, isProbeable, mapLimit, parsePortSpec } from './ports.js'
 import { probePort } from './probe.js'
 
-const CONCURRENCY = 24
+function safeSpec(spec) {
+  try {
+    return parsePortSpec(spec)
+  } catch {
+    return []
+  }
+}
 
-// Scan localhost. Uses the native helper's port list when available,
-// otherwise probes a curated list of development ports.
+// Scan localhost. Uses the native helper's port list when available (and allowed),
+// otherwise probes a curated list of development ports plus any extra ports.
 export async function scan({
   listPorts = listListeningPorts,
   probe = probePort,
   defaultSpec = DEFAULT_PORT_SPEC,
+  useNative = true,
+  extraPorts = '',
+  skipPorts = new Set(),
+  tryHttps = true,
+  timeoutMs = 1500,
+  concurrency = 24,
 } = {}) {
-  const listeners = await listPorts()
+  const listeners = useNative ? await listPorts() : null
   const mode = listeners ? 'native' : 'probe'
+  const blank = (port) => ({ port, process: null, pid: null, local: true, guessed: true })
   const entries = listeners
-    ? listeners
-    : parsePortSpec(defaultSpec).map((port) => ({ port, process: null, pid: null, local: true }))
+    ? [...listeners, ...safeSpec(extraPorts).map(blank)]
+    : [...safeSpec(defaultSpec), ...safeSpec(extraPorts)].map(blank)
 
   const byPort = new Map()
   for (const entry of entries) {
+    if (skipPorts.has(entry.port)) continue
     const known = byPort.get(entry.port)
-    if (!known || (!known.process && entry.process)) byPort.set(entry.port, entry)
+    if (!known || (known.guessed && !entry.guessed) || (!known.process && entry.process)) byPort.set(entry.port, entry)
   }
   const unique = [...byPort.values()].sort((a, b) => a.port - b.port)
 
-  const probed = await mapLimit(unique, CONCURRENCY, async (entry) =>
-    entry.local && isProbeable(entry.port) ? probe(entry.port) : null,
+  const probed = await mapLimit(unique, concurrency, async (entry) =>
+    entry.local && isProbeable(entry.port) ? probe(entry.port, { timeoutMs, tryHttps }) : null,
   )
 
   const services = []
   unique.forEach((entry, index) => {
     const result = probed[index]
-    if (!result && mode === 'probe') return
+    // Guessed ports (default list, extra ports) are only real if something answered.
+    if (!result && entry.guessed) return
     const base = result ?? {
       port: entry.port,
       protocol: null,
@@ -45,7 +60,7 @@ export async function scan({
       ...classify('', entry.port, entry.process ?? ''),
     }
     if (!base.runtime && entry.process) Object.assign(base, classify(base.title ?? '', entry.port, entry.process))
-    services.push({ ...base, process: entry.process, pid: entry.pid })
+    services.push({ ...base, process: entry.process, pid: entry.pid, local: entry.local })
   })
 
   return { mode, scannedAt: Date.now(), services }
