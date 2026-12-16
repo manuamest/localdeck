@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Localdeck · Every port on your machine, one click away</title>
+    <meta name="description" content="Free, open source browser extension that shows what is running on your localhost ports: dev servers, APIs, databases and the process behind each one." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="Localdeck" />
+    <meta property="og:description" content="Every port on your machine, one click away." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div class="screen">
+      <header class="nav">
+        <span class="brand"><img src="favicon.svg" alt="" width="26" height="26" /> Localdeck</span>
+        <a class="gh" href="https://github.com/manuamest/localdeck">GitHub</a>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="es">ES</button>
+        </div>
+      </header>
+
+      <main class="hero">
+        <div class="copy">
+          <p class="eyebrow" data-t="hero.eyebrow">Browser extension · Free and open source</p>
+          <h1 data-t="hero.title">Every port on your machine. One click away.</h1>
+          <p class="lead" data-t="hero.lead">See what is running on localhost, with its name, icon and process. Click to open.</p>
+
+          <ul class="points">
+            <li data-t="pt.1">Dev servers, APIs and databases</li>
+            <li data-t="pt.2">Pin, hide and rename ports</li>
+            <li data-t="pt.3">40+ settings, light and dark</li>
+            <li data-t="pt.4">Private: only talks to localhost</li>
+          </ul>
+
+          <div class="install">
+            <div class="command">
+              <code id="command">curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh</code>
+              <button id="copy" type="button" class="button small" data-t="i.copy">Copy</button>
+            </div>
+            <p class="fine" data-t="i.then">Then drag the Localdeck folder onto chrome://extensions with Developer mode on. macOS and Linux; Windows and Firefox on GitHub.</p>
+          </div>
+        </div>
+
+        <div class="demo">
+          <div class="device glass">
+            <iframe id="demo" src="app/demo.html" title="Localdeck demo" loading="eager"></iframe>
+          </div>
+          <div class="toggles">
+            <div class="segmented glass" data-setting="theme">
+              <button type="button" data-value="light" data-t="demo.light">Light</button>
+              <button type="button" data-value="dark" data-t="demo.dark">Dark</button>
+            </div>
+            <div class="segmented glass" data-setting="layout">
+              <button type="button" data-value="list" data-t="demo.list">List</button>
+              <button type="button" data-value="grid" data-t="demo.grid">Grid</button>
+            </div>
+            <div class="segmented glass" data-setting="groupBy">
+              <button type="button" data-value="none" data-t="demo.flat">Flat</button>
+              <button type="button" data-value="type" data-t="demo.grouped">Grouped</button>
+            </div>
+          </div>
+          <p id="demo-note" class="note" aria-live="polite" data-t="demo.try">Live demo with sample data. Try it.</p>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <span data-t="foot.by">Made by</span> <a href="https://github.com/manuamest">Manu Amestoy</a> ·
+        <a href="https://github.com/manuamest/localdeck/blob/main/LICENSE" data-t="foot.license">MIT license</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast glass" hidden></div>
+  </body>
+</html>

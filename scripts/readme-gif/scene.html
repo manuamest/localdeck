@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- Animated scene for the README GIF: start servers, the badge counts them, open Localdeck, open the app.
+     Served next to the built site (app/demo.html). Record with record.cjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Localdeck scene</title>
+<style>
+  :root { --ink: #0a0a0a; --soft: rgba(10,10,10,.55); --paper: #ececee; --win: rgba(255,255,255,.72); --edge: rgba(255,255,255,.9); --line: rgba(10,10,10,.08); --blob: rgba(10,10,10,.22);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; color: var(--ink); }
+  :root.dark { --ink: #fafafa; --soft: rgba(250,250,250,.55); --paper: #0b0b0c; --win: rgba(30,30,32,.78); --edge: rgba(255,255,255,.12); --line: rgba(255,255,255,.08); --blob: rgba(255,255,255,.12); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1000px; height: 600px; overflow: hidden; background: var(--paper); }
+  .blob { position: absolute; border-radius: 50%; background: var(--blob); filter: blur(70px); }
+  .b1 { width: 460px; height: 460px; left: -120px; top: -160px; } .b2 { width: 420px; height: 420px; right: -100px; bottom: -180px; }
+
+  .browser { position: absolute; left: 150px; top: 40px; width: 800px; height: 500px; border-radius: 18px; background: var(--win); border: 1px solid var(--edge);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.45), inset 0 1px 0 var(--edge); backdrop-filter: blur(20px); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .dots { display: flex; gap: 7px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1px var(--line); }
+  .url { flex: 1; height: 32px; border-radius: 10px; background: var(--line); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: var(--soft); }
+  .url b { color: var(--ink); font-weight: 550; }
+  .ext { position: relative; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; transition: background .2s, transform .15s; }
+  .ext.hover { background: var(--line); } .ext.press { transform: scale(.9); }
+  .ext img { width: 22px; height: 22px; border-radius: 6px; }
+  :root.dark .ext img, :root.dark .mark { filter: invert(1); }
+  .badge { position: absolute; right: -4px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ink); color: var(--paper);
+    font: 700 11px/18px ui-sans-serif, -apple-system, sans-serif; text-align: center; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .badge.on { transform: scale(1); }
+  .page { position: absolute; inset: 52px 0 0; display: grid; place-items: center; transition: opacity .4s; }
+  .blank { color: var(--soft); font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .blank .mark { width: 44px; height: 44px; border-radius: 12px; opacity: .25; }
+  .app { opacity: 0; background: linear-gradient(135deg, #7c5cff 0%, #b06bff 50%, #ff8a5c 100%); color: #fff; }
+  .app h2 { margin: 0; font: 800 64px/1 ui-sans-serif, -apple-system, sans-serif; letter-spacing: -.04em; text-align: center; }
+  .app p { margin: 10px 0 0; text-align: center; opacity: .85; font-size: 17px; }
+
+  .term { position: absolute; left: 40px; top: 300px; width: 470px; height: 250px; border-radius: 14px; background: #0d0d0f; color: #e8e8e8;
+    box-shadow: 0 30px 70px -25px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.08); overflow: hidden; transition: opacity .4s, transform .4s; }
+  .term.away { opacity: 0; transform: translateY(40px); }
+  .term .tb { height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .term .tb i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .term pre { margin: 0; padding: 14px 16px; font: 13.5px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; }
+  .term .p { color: rgba(255,255,255,.45); } .term .ok { color: #fff; font-weight: 600; } .term .dim { color: rgba(255,255,255,.5); }
+  .caret { display: inline-block; width: 8px; height: 15px; background: #e8e8e8; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .pop { position: absolute; top: 88px; right: 54px; width: 380px; height: 0; border-radius: 22px; overflow: hidden; opacity: 0; transform: translateY(-8px) scale(.97); transform-origin: top right;
+    transition: opacity .25s, transform .3s cubic-bezier(.2,.9,.3,1.1); box-shadow: 0 30px 70px -20px rgba(0,0,0,.45); }
+  .pop.on { opacity: 1; transform: none; height: 300px; }
+  .pop iframe { width: 380px; height: 300px; border: 0; display: block; }
+
+  .cursor { position: absolute; left: 600px; top: 420px; width: 26px; height: 26px; z-index: 10; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s cubic-bezier(.45,0,.2,1), transform .12s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.cursor.click { transform: scale(.85); }
+  .ripple { position: absolute; z-index: 9; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); animation: ripple .6s ease-out forwards; pointer-events: none; }
+  @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
+  .ext.press { background: var(--ink); } .ext.press img { filter: invert(1); }
+  :root.dark .ext.press img { filter: none; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 15px/1 ui-sans-serif, -apple-system, sans-serif; color: var(--soft); transition: opacity .3s; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div>
+
+  <div class="browser">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="url" id="url">New Tab</div>
+      <div class="ext" id="ext"><img src="app/icons/icon.svg" alt="" /><span class="badge" id="badge">0</span></div>
+    </div>
+    <div class="page blank" id="blank"><img class="mark" src="app/icons/icon.svg" alt="" /></div>
+    <div class="page app" id="app"><div><h2>Portfolio</h2><p>Vite + React · localhost:5173</p></div></div>
+  </div>
+
+  <div class="term" id="term"><div class="tb"><i></i><i></i><i></i></div><pre id="out"></pre></div>
+
+  <div class="pop" id="pop"><iframe id="popup" title="Localdeck"></iframe></div>
+
+  <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#0a0a0a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div class="caption" id="caption"></div>
+
+<script>
+{
+  const q = new URLSearchParams(location.search)
+  const dark = q.get('theme') === 'dark'
+  const es = q.get('lang') === 'es'
+  if (dark) document.documentElement.classList.add('dark')
+  const $ = (id) => document.getElementById(id)
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const T = es
+    ? { blank: 'Nueva pestaña', c1: 'Arrancas tus servidores…', c2: '…Localdeck los cuenta…', c3: '…los lista con nombre e icono…', c4: '…y los abre con un clic.' }
+    : { blank: 'New Tab', c1: 'Start your servers…', c2: '…Localdeck counts them…', c3: '…lists them with names and icons…', c4: '…and opens them in one click.' }
+  $('url').textContent = T.blank
+  const out = $('out')
+
+  function caption(text) { const c = $('caption'); c.style.opacity = 0; setTimeout(() => { c.textContent = text; c.style.opacity = 1 }, 250) }
+  async function type(text) {
+    const line = document.createElement('span'); out.append(line)
+    line.innerHTML = '<span class="p">~/dev $ </span>'
+    const caret = document.createElement('span'); caret.className = 'caret'; out.append(caret)
+    for (const ch of text) { line.append(ch); await sleep(55) }
+    caret.remove(); out.append('\n'); await sleep(250)
+  }
+  function print(html) { const s = document.createElement('span'); s.innerHTML = html + '\n'; out.append(s) }
+  function badge(n) { const b = $('badge'); b.textContent = n; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on') }
+  // The arrow's tip sits 4px right and 2px down from the SVG's corner.
+  async function moveTo(x, y) { const c = $('cursor'); c.style.left = (x - 4) + 'px'; c.style.top = (y - 2) + 'px'; await sleep(750) }
+  function center(el, dx = 0) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 + dx, r.top + r.height / 2] }
+  function ripple(x, y) {
+    const d = document.createElement('div'); d.className = 'ripple'; d.style.left = x + 'px'; d.style.top = y + 'px'
+    document.body.append(d); setTimeout(() => d.remove(), 700)
+  }
+  async function click() { const c = $('cursor'); const r = c.getBoundingClientRect(); ripple(r.left + 4, r.top + 2); c.classList.add('click'); await sleep(130); c.classList.remove('click'); await sleep(80) }
+  function rowLink(port) { return [...$('popup').contentDocument.querySelectorAll('.row-link')].find((a) => a.querySelector('.port')?.textContent === String(port)) }
+
+  window.addEventListener('message', (event) => {
+    if (event.data?.source !== 'localdeck-demo' || event.data.type !== 'open') return
+    $('pop').classList.remove('on')
+    $('url').innerHTML = '<b>localhost</b>:5173'
+    $('blank').style.opacity = 0
+    $('app').style.opacity = 1
+  })
+
+  async function run() {
+    window.sceneDone = false
+    await sleep(500)
+    caption(T.c1)
+    await type('npm run dev')
+    await sleep(350)
+    print('<span class="ok">  VITE ready</span> <span class="dim">in 312 ms</span>')
+    print('<span class="dim">  ➜  Local:</span> http://localhost:5173/')
+    await sleep(300); caption(T.c2); badge(1); await sleep(900)
+    await type('uvicorn main:app --port 8000')
+    await sleep(300)
+    print('<span class="dim">INFO:</span>  Uvicorn running on http://127.0.0.1:8000')
+    await sleep(300); badge(2); await sleep(900)
+
+    await moveTo(...center($('ext')))
+    $('ext').classList.add('hover'); await sleep(200)
+    $('ext').classList.add('press'); await click(); await sleep(120); $('ext').classList.remove('press')
+    caption(T.c3)
+    const popup = $('popup')
+    popup.src = `app/demo.html?ports=5173,8000,5432`
+    await new Promise((r) => (popup.onload = r))
+    popup.contentWindow.postMessage({ source: 'localdeck-site', settings: { theme: dark ? 'dark' : 'light', language: es ? 'es' : 'en', closeOnOpen: false } }, '*')
+    $('pop').classList.add('on')
+    $('term').classList.add('away')
+    $('ext').classList.remove('hover')
+    await sleep(1800)
+
+    const pop = $('pop').getBoundingClientRect()
+    const link = rowLink(5173)
+    const r = link.getBoundingClientRect()
+    caption(T.c4)
+    await moveTo(pop.left + r.left + 200, pop.top + r.top + r.height / 2)
+    link.closest('.row').style.background = 'var(--glass-strong)'
+    await sleep(350)
+    await click()
+    link.click()
+    await sleep(600)
+    await moveTo(640, 470)
+    await sleep(2200)
+    window.sceneDone = true
+  }
+  run()
+}
+</script>
+</body>
+</html>

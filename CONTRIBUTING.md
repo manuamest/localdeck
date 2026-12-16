@@ -5,54 +5,33 @@ Thanks for your interest in contributing!
 ## Getting started
 
 ```bash
-# Clone and enter the repo
-git clone https://github.com/manuamest/Localdeck.git
-cd Localdeck
-
-# Start the full stack
-docker compose up --build
+git clone https://github.com/manuamest/localdeck.git
+cd localdeck
 ```
 
-The frontend dev server proxies `/api` to the backend, so you can also run them separately:
-
-```bash
-# Backend
-cd backend
-uv sync
-PYTHONPATH=. uvicorn app.main:app --reload --port 4888
-
-# Frontend
-cd frontend
-npm install
-npm run dev
-```
+Run `./install.sh` from the clone (it uses your checkout instead of downloading) and load the folder it prints as an unpacked extension. There is no build step: edit files, then click reload on the extensions page.
 
 ## Running tests
 
 ```bash
-# Backend (from backend/)
-PYTHONPATH=. .venv/bin/pytest tests/ -q
-
-# Frontend type-check
-cd frontend && ./node_modules/.bin/tsc --noEmit
+npm test               # Node 20+
+npm run test:host      # Python 3.9+ with pytest (tests both helpers)
 ```
 
-All tests must pass and TypeScript must compile clean before opening a PR.
+All tests must pass before opening a PR.
 
 ## Making changes
 
-1. Fork the repo and create a branch: `git checkout -b feature/your-idea`
-2. Make your changes — keep diffs focused and minimal
-3. Run the test suite and type-check
-4. Open a pull request with a clear description of what and why
+1. Branch from `dev` following gitflow: `feature/your-idea`, `fix/the-bug`.
+2. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat(popup): ...`, `fix(host): ...`).
+3. Keep diffs focused, then open a pull request into `dev`.
 
 ## Guidelines
 
-- **Backend:** Python 3.12+, FastAPI, typed with mypy. Run `ruff check` before committing.
-- **Frontend:** React 18 + TypeScript + Vite + Tailwind. No new runtime dependencies without discussion.
-- **No database:** user preferences live in `localStorage`. Keep the backend stateless.
-- **Privacy boundary:** the scanner must never probe non-local hosts.
+- **Extension:** plain ES modules, no dependencies, no build step. Keep logic in `extension/lib/` and cover it with tests.
+- **Port helpers:** read-only, no dependencies. `localdeck-host` must stay POSIX sh with BSD- and GNU-compatible tools (macOS and Linux); `localdeck_host.py` (Windows) uses only the standard library.
+- **Privacy boundary:** never probe anything but localhost.
 
 ## Reporting bugs
 
-Open a GitHub issue with steps to reproduce, your OS, and the Docker/Python versions you're running.
+Open a GitHub issue with steps to reproduce, your browser and version, OS, and whether the native helper is installed.
