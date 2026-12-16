@@ -123,7 +123,7 @@ say "     $DEST/extension"
 say ""
 say "Updating later: run this command again, then click ↻ on Localdeck in that page."
 
-if [ "$(uname -s)" = Darwin ]; then
+if [ "$(uname -s)" = Darwin ] && [ -z "${LOCALDECK_NO_OPEN:-}" ]; then
   printf '%s' "$DEST/extension" | pbcopy 2>/dev/null && say "(The folder path is in your clipboard: press ⌘⇧G in the file picker and paste it.)"
   open "$DEST" 2>/dev/null || true
   for app in "Google Chrome" "Brave Browser" "Microsoft Edge" "Arc" "Chromium"; do
