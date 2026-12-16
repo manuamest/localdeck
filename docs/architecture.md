@@ -40,3 +40,10 @@ The last result is cached in `storage.local`, so the popup renders instantly and
 ## Installer
 
 `install.sh` copies `extension/` and `native-host/localdeck-host` into one folder (`~/Localdeck` on macOS, `~/.local/share/localdeck` on Linux), downloading the source from GitHub when it is not run from a clone (`LOCALDECK_REF` picks the branch or tag). It writes the native messaging manifest into each Chromium-family browser profile root and Firefox's host folder that exists, then tells the user how to load the extension. Browsers do not allow a script to install an unpacked extension, so that one step stays manual until Localdeck is published on the stores.
+
+## Other setups
+
+- **Windows:** clone the repository, load `extension\` from `chrome://extensions` (Developer mode → Load unpacked), and run `native-host\install.ps1` (needs Python 3) for the full port list.
+- **Firefox 128+:** run the installer to enable the helper, then load `extension/manifest.json` from `about:debugging#/runtime/this-firefox`. Firefox keeps unsigned extensions only until it restarts.
+- **Uninstall:** `curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh -s -- --uninstall`, then remove the extension from the extensions page.
+- **Without the helper:** Localdeck still works; it probes 86 common ports over HTTP. The helper adds every listening port (databases included) with process and PID, using `lsof`/`netstat` on macOS, `ss` or `/proc` on Linux and `netstat`/`tasklist` on Windows.
