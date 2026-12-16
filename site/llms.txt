@@ -1,0 +1,14 @@
+# Localdeck
+
+> Free, open source browser extension (Chrome, Edge, Brave, Arc, Vivaldi, Firefox 128+) that lists what is running on localhost ports and opens it in one click.
+
+- Without setup it probes 86 common development ports over HTTP from the browser and shows each service's title, favicon and framework (Vite, Next.js, FastAPI, Jupyter, Streamlit, Ollama, Storybook…).
+- An optional port helper (POSIX sh on macOS/Linux, Python on Windows), started by the browser through native messaging, lists every listening TCP port with its process and PID. It is read-only.
+- Install on macOS/Linux: `curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh`, then load the extension folder in chrome://extensions with Developer mode on.
+- Over forty settings: theme, glass, contrast, density, width, list or grid, sorting, grouping, pinned/hidden/renamed ports, open behavior, toolbar badge, alerts, English and Spanish.
+- Privacy: no account, no analytics, host permissions limited to localhost and 127.0.0.1.
+
+## Links
+
+- Source: https://github.com/manuamest/localdeck
+- License: MIT

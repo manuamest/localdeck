@@ -1,70 +1,49 @@
 # Architecture
 
-This document tracks the current Localdeck architecture.
+Localdeck is a Manifest V3 browser extension with an optional native messaging helper. There is no server. Scans run when the popup opens; a small background worker only runs when the toolbar badge or new-service alerts are on.
 
-Localdeck is a Dockerized FastAPI + React app. It keeps only the latest valid scan snapshot in memory and serves both the REST API and the dashboard from port `4888`.
+```
+extension/
+  manifest.json      MV3, Chromium + Firefox (gecko id localdeck@manuamest.dev)
+  popup.html/.css/.js UI and orchestration
+  options.html/.css/.js settings page with a live popup preview
+  background.js      toolbar badge and alerts on an alarm
+  theme.css          shared tokens: black, white, liquid glass, light/dark
+  lib/settings.js    settings defaults, validation and sync storage
+  lib/view.js        filtering, sorting, grouping and row text
+  lib/i18n.js        English and Spanish strings
+  lib/scan.js        decides which ports to probe and merges results
+  lib/native.js      talks to the helper (dev.localdeck.host), null when missing
+  lib/ports.js       default port list, browser-blocked ports, concurrency helper
+  lib/probe.js       HTTP probe: title, favicon, content type, timing
+  lib/classify.js    framework/runtime hints from title, port and process name
+install.sh           one-command installer for macOS and Linux (curl | sh)
+native-host/
+  localdeck-host     POSIX sh helper for macOS (lsof + netstat) and Linux (ss, lsof or /proc)
+  localdeck_host.py  Python helper used on Windows (netstat + tasklist)
+  install.ps1        Windows registration (HKCU registry)
+```
 
-## Current Components
+## Scan
 
-- Scanner: probes configured HTTP/HTTPS ports on `LOCALDECK_HOST`.
-- HTML parser: extracts titles and common favicon URLs.
-- Classifier: assigns source, runtime, framework, confidence, and evidence hints.
-- Docker metadata reader: optionally reads published port and Compose labels from a mounted Docker socket.
-- Favicon proxy: serves local favicons through Localdeck to avoid browser hostname and TLS issues.
-- Registry: stores the latest service snapshot in memory.
-- API: exposes health, services, and manual rescan endpoints.
-- Dashboard UI: displays live service cards, endpoint grouping, filters, sorting, and empty/loading/error states.
-- Docker runtime: builds the React app and runs FastAPI/Uvicorn on port `4888`.
+1. Ask the helper for listening ports (2 s timeout). If it answers, use that list (mode `native`); otherwise expand `DEFAULT_PORT_SPEC` (mode `probe`).
+2. Probe each port reachable through localhost, 24 at a time, skipping ports browsers refuse to fetch (the Fetch spec's "bad ports").
+3. A probe tries `http://localhost:<port>/`, then `https://` if that fails or the server says it wants HTTPS. HTML bodies are read up to 64 KB for the title and favicon; anything else is closed immediately.
+4. In `probe` mode only ports that answered are listed. In `native` mode every listener is listed; those that did not answer HTTP are kind `tcp` and appear in the **All** tab.
 
-## Runtime Flow
+The last result is cached in `storage.local`, so the popup renders instantly and refreshes in place.
 
-1. FastAPI starts and creates an in-memory `ServiceRegistry`.
-2. A background scan loop runs every `LOCALDECK_SCAN_INTERVAL` seconds.
-3. The scanner parses comma-separated ports and ranges from `LOCALDECK_SCAN_PORTS`, then skips `LOCALDECK_PORT`.
-4. Each port is probed through HTTP, then HTTPS if HTTP does not respond, on `LOCALDECK_HOST`.
-5. Safe same-protocol same-host redirects are followed.
-6. Successful HTTP responses become `ServiceRecord` objects.
-7. The registry replaces the previous snapshot after successful scans and keeps the previous snapshot if a scan fails unexpectedly.
-8. The frontend polls `GET /api/services` and can trigger `POST /api/scan`.
+## Extension ID
 
-## App Record Shape
+`manifest.json` carries a public `key`, so the unpacked extension always gets the ID `ebkaooaoabmahokcppblingbigfikjbf`. The helper's Chromium manifest allows only that origin. A store build gets a different ID; pass it with `LOCALDECK_EXTENSION_ID=... sh install.sh` (or `-ExtensionId` on Windows).
 
-A detected service includes:
+## Installer
 
-- id
-- title
-- URL used by the scanner
-- display URL shown to the user
-- host
-- port
-- protocol
-- HTTP status code
-- approximate response time
-- favicon URL when found
-- last seen timestamp
-- last checked timestamp
-- error field, currently unused for successful services
-- source
-- runtime hint
-- framework hint
-- confidence
-- evidence
+`install.sh` copies `extension/` and `native-host/localdeck-host` into one folder (`~/Localdeck` on macOS, `~/.local/share/localdeck` on Linux), downloading the source from GitHub when it is not run from a clone (`LOCALDECK_REF` picks the branch or tag). It writes the native messaging manifest into each Chromium-family browser profile root and Firefox's host folder that exists, then tells the user how to load the extension. Browsers do not allow a script to install an unpacked extension, so that one step stays manual until Localdeck is published on the stores.
 
-## Design Constraints
+## Other setups
 
-- Localdeck should work without a config file.
-- Docker socket access is not required.
-- Detection should be fast enough for interactive local use.
-- Backend and UI should stay decoupled through a small API contract.
-- No database, persistence, authentication, users, or favorites.
-
-## Current API
-
-- `GET /health`
-- `GET /api/services`
-- `POST /api/scan`
-
-## Open Decisions For Later Versions
-
-- Docker socket discovery as an optional read-only module.
-- Framework/runtime classification heuristics.
+- **Windows:** clone the repository, load `extension\` from `chrome://extensions` (Developer mode → Load unpacked), and run `native-host\install.ps1` (needs Python 3) for the full port list.
+- **Firefox 128+:** run the installer to enable the helper, then load `extension/manifest.json` from `about:debugging#/runtime/this-firefox`. Firefox keeps unsigned extensions only until it restarts.
+- **Uninstall:** `curl -fsSL https://manuamest.github.io/localdeck/install.sh | sh -s -- --uninstall`, then remove the extension from the extensions page.
+- **Without the helper:** Localdeck still works; it probes 86 common ports over HTTP. The helper adds every listening port (databases included) with process and PID, using `lsof`/`netstat` on macOS, `ss` or `/proc` on Linux and `netstat`/`tasklist` on Windows.
