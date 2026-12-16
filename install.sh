@@ -114,7 +114,11 @@ fi
 
 say ""
 say "✓ Localdeck installed in $DEST"
-[ -n "$registered" ] && say "✓ Port helper enabled for: $registered"
+if [ -n "$registered" ]; then
+  say "✓ Port helper enabled for: $registered"
+else
+  say "! No supported browser profile found yet. Open your browser once and run this again to enable the port helper."
+fi
 say ""
 say "Last step, only the first time:"
 say "  1. Open chrome://extensions (edge://extensions, brave://extensions…) and turn on Developer mode."

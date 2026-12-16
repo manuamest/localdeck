@@ -41,6 +41,7 @@ jobs:
       - name: Installer
         run: |
           export HOME="$(mktemp -d)" LOCALDECK_NO_OPEN=1
+          unset XDG_CONFIG_HOME XDG_DATA_HOME
           mkdir -p "$HOME/Library/Application Support/Google/Chrome" "$HOME/.config/google-chrome"
           sh install.sh
           find "$HOME" -name 'dev.localdeck.host.json' | grep -q .
